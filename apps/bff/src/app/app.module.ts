@@ -3,7 +3,8 @@ import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { ConfigModule } from '@nestjs/config';
 import { CONFIGURATION, TConfiguration } from '../configuration';
-
+import { MiddlewareConsumer } from '@nestjs/common';
+import { LoggerMiddleware } from '@common/middlewares/logger.middleware';
 @Module({
   imports: [ConfigModule.forRoot({ isGlobal: true, load: [() => CONFIGURATION] })],
   controllers: [AppController],
@@ -11,4 +12,8 @@ import { CONFIGURATION, TConfiguration } from '../configuration';
 })
 export class AppModule {
   static CONFIGURATION: TConfiguration = CONFIGURATION;
+
+  configure(consumer: MiddlewareConsumer) {
+    consumer.apply(LoggerMiddleware).forRoutes('*');
+  }
 }
